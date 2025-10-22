@@ -4,13 +4,13 @@ A web-based tool to help Bricklink sellers quickly generate advanced inventory s
 
 ## Features
 
-### 🔍 Three Search Modes
+### 🔍 Four Main Tabs
 
 1. **Basic Search** - Simple interface for common searches
    - Search by location/remarks
    - Search by item number
    - Color filtering
-   - Sort options
+   - Reset button to clear all fields
 
 2. **Extended Search** - Advanced filtering with all available options
    - All basic search features
@@ -19,17 +19,26 @@ A web-based tool to help Bricklink sellers quickly generate advanced inventory s
    - Quantity and bulk quantity filters
    - Price range filters
    - Set completeness filtering
+   - Reset button to clear all fields
 
-3. **Examples Tab** - Comprehensive documentation and usage examples
+3. **Partout Value** - Set analysis tools
+   - Calculate partout value of any LEGO set
+   - View set inventory/parts list
+   - Choose between New/Used condition
+   - Option to include/exclude instructions
+   - Reset button to clear all fields
+
+4. **Examples Tab** - Comprehensive documentation and usage examples
 
 ## How to Use
 
 ### Getting Started
 
 1. Open `bricklink_search_tool.html` in any web browser
-2. Choose between Basic or Extended Search tab
+2. Choose between Basic Search, Extended Search, or Partout Value tabs
 3. Fill in your desired search criteria
 4. Click "Open in Bricklink" or press Enter to execute the search
+5. Use the "Reset All Fields" button to clear all inputs and start fresh
 
 ### Primary Search Types (Mutually Exclusive)
 
@@ -64,21 +73,24 @@ These filters work with all primary search types:
 | **Availability** | Available, Unavailable, All | Show only items that are/aren't for sale |
 | **Inventory Days** | Number of days | Items added in the last X days |
 | **Days Since Last Sale** | Number of days | Items not sold in X days (find slow movers) |
-| **Set Completeness** | Complete, Incomplete, Sealed, All | For sets only - filter by completeness |
+| **Set Completeness** | Complete, Incomplete, Sealed, All | For sets only - disabled during location searches |
 | **Quantity Min/Max** | Number range | Filter by stock quantity |
 | **Bulk Quantity Min/Max** | Number range | Filter by bulk/lot quantity |
 | **Price Min/Max** | Dollar amount | Filter by price range |
-| **Sort By** | Multiple options | Order results by various criteria |
 
-### Sort Options
+### Partout Value Tab Features
 
-- **Default Sort**: Bricklink's default ordering
-- **Remarks**: Alphabetical by remarks/location
-- **Part Number**: Alphabetical by item number
-- **Date Added**: Newest or Oldest first
-- **Price**: Low to High or High to Low
-- **Quantity**: Low to High or High to Low
-- **Sales**: Most to Least or Least to Most
+The Partout Value tab provides two view modes:
+
+1. **Partout Value**: Calculate the break-down value when parting out a set
+   - Enter set number (e.g., 75640)
+   - Select condition (New/Used)
+   - Choose whether to include instructions
+   - Opens Bricklink's partout value calculator
+
+2. **Set Inventory**: View the complete parts list for any set
+   - Enter set number
+   - Opens Bricklink's catalog page showing all parts in the set
 
 ## Feature Compatibility Matrix
 
@@ -95,9 +107,10 @@ These filters work with all primary search types:
 ### Special Filter Notes
 
 - **Color Filter**: Only available for Location and Parts-from-Set searches (disabled for Item No. search)
-- **Set Completeness**: Only relevant when searching for sets (use with Category Type "Sets")
+- **Set Completeness**: Disabled during Location searches; only relevant when searching for sets
 - **Category Type**: Most useful with Location or Parts-from-Set searches
 - **Bulk Quantity**: Only relevant for items being sold in bulk/lots
+- **Reset Button**: Available on all tabs to quickly clear all fields and start fresh
 
 ## Common Use Cases
 
@@ -107,13 +120,11 @@ These filters work with all primary search types:
 Find low stock items:
 - Max Quantity: 5
 - Availability: Available Only
-- Sort By: Quantity (Low to High)
 ```
 
 ```
 Find items in a specific location:
 - Search Inventory Location: "Bin A5"
-- Sort By: Part Number
 ```
 
 ```
@@ -128,14 +139,12 @@ Find recent additions needing pricing:
 Find slow-moving inventory:
 - Days Since Last Sale: 365
 - Availability: Available Only
-- Sort By: Price (High to Low)
 ```
 
 ```
 Find high-value items:
 - Min Price: 10.00
 - Availability: Available Only
-- Sort By: Price (High to Low)
 ```
 
 ### Inventory Organization
@@ -151,7 +160,6 @@ Find all red parts in storage area:
 Check what parts from a set you have:
 - Search Parts from Set: "10179"
 - Condition: New Only
-- Sort By: Part Number
 ```
 
 ### Quality Control
@@ -160,7 +168,6 @@ Check what parts from a set you have:
 Find incomplete sets:
 - Category Type: Sets
 - Set Completeness: Incomplete Only
-- Sort By: Price (High to Low)
 ```
 
 ```
@@ -170,33 +177,59 @@ Find new items not yet listed:
 - Inventory Days: 30
 ```
 
+### Set Analysis (Partout Value Tab)
+
+```
+Calculate partout value for a set:
+- View Type: Partout Value
+- Set Number: 75640
+- Condition: New
+- Include Instructions: Yes
+```
+
+```
+View parts inventory for a set:
+- View Type: Set Inventory
+- Set Number: 10179
+```
+
 ## Technical Details
 
 ### URL Generation
 
-The tool generates Bricklink inventory search URLs using the following base structure:
+The tool generates different Bricklink URLs depending on the tab:
 
+**Inventory Search URLs** (Basic/Extended Search):
 ```
 https://www.bricklink.com/v2/inventory_detail.page?[parameters]
 ```
 
-### Parameters
+**Partout Value URLs**:
+```
+https://www.bricklink.com/catalogPOV.asp?itemType=S&itemNo=[set]&itemQty=1&breakType=M&itemCondition=[N/U]&incInstr=[Y/N]
+```
 
-The tool manages these URL parameters:
+**Set Inventory URLs**:
+```
+https://www.bricklink.com/v2/catalog/catalogitem.page?S=[set]-1#T=P
+```
+
+### Inventory Search Parameters
+
+The tool manages these URL parameters for inventory searches:
 - `invSearch`: Search type (R=Remarks, D=Detail)
 - `rmkTp`: Remarks type (A=Any word, W=Whole words)
 - `catType`: Category type filter
 - `invNew`: Condition filter (N=New, U=Used)
 - `invAvailable`: Availability (Y=Yes, N=No)
 - `q`: Search query text
-- `invComplete`: Set completeness (C=Complete, B=Incomplete, S=Sealed)
+- `invComplete`: Set completeness (C=Complete, B=Incomplete, S=Sealed) - disabled during location searches
 - `setNo`: Set number for parts-from-set search
 - `invDays`: Days in inventory
 - `invSoldDays`: Days since last sale
 - `qMin/qMax`: Quantity range
 - `pMin/pMax`: Price range
 - `bMin/bMax`: Bulk quantity range
-- `sortBy`: Sort option
 - `colorID`: Color filter ID
 
 ### Color Options
@@ -228,10 +261,12 @@ The tool is built with standard HTML5, CSS3, and vanilla JavaScript - no externa
 
 1. **Start Simple**: Use Basic Search for quick queries, switch to Extended for complex analysis
 2. **Use Keyboard Shortcuts**: Press Enter in any field to immediately open the search
-3. **Combine Filters**: Layer multiple filters for precise inventory analysis
-4. **Save Common Searches**: Bookmark generated URLs for frequently used searches
-5. **Mobile Friendly**: The tool is responsive and works on mobile devices
-6. **Privacy**: All processing happens locally in your browser - no data is sent anywhere
+3. **Reset Button**: Use the gray "Reset All Fields" button to quickly clear all inputs
+4. **Combine Filters**: Layer multiple filters for precise inventory analysis
+5. **Partout Analysis**: Use the Partout Value tab to evaluate whether to part out sets or sell them complete
+6. **Save Common Searches**: Bookmark generated URLs for frequently used searches
+7. **Mobile Friendly**: The tool is responsive and works on mobile devices
+8. **Privacy**: All processing happens locally in your browser - no data is sent anywhere
 
 ## Limitations
 
@@ -252,7 +287,16 @@ This is an independent tool created for personal use and is not affiliated with 
 
 ## Version History
 
-### v2.0 (Current)
+### v3.0 (Current)
+- Added Partout Value tab with two view modes:
+  - Partout Value calculator for set break-down analysis
+  - Set Inventory viewer for parts lists
+- Added "Reset All Fields" buttons to all tabs
+- Removed Sort By options (simplified interface)
+- Fixed: Set Completeness now properly disabled during location searches
+- Streamlined partout interface (removed quantity field)
+
+### v2.0
 - Added Examples tab with comprehensive documentation
 - Improved UI with better hints and tooltips
 - Added "Show all colors" toggle for color selection

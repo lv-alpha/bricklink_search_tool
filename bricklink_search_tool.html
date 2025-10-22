@@ -531,15 +531,27 @@
         <!-- Examples Tab -->
         <div id="examples-tab" class="tab-content">
             <h2>About This Tool</h2>
-            <p>This tool helps you quickly generate Bricklink inventory search links with your custom parameters. All fields can be left empty to search your entire inventory.</p>
+            <p>This tool helps you quickly generate Bricklink inventory search links and set analysis URLs. Use the tabs to access different features: inventory searches, set partout analysis, and parts list viewing.</p>
 
-            <h2>Search Feature Combinations</h2>
+            <h2>Tool Features</h2>
+            <div class="search-examples">
+                <h3>Available Tabs:</h3>
+                <ul>
+                    <li><strong>Basic Search:</strong> Simple inventory searches with location, item number, and color filtering</li>
+                    <li><strong>Extended Search:</strong> Advanced inventory searches with all available filters (category, condition, availability, dates, quantities, prices, and set completeness)</li>
+                    <li><strong>Partout Value:</strong> Analyze LEGO sets - calculate partout value or view set inventory/parts lists</li>
+                    <li><strong>Examples:</strong> This documentation tab with usage examples and tips</li>
+                </ul>
+            </div>
+
+            <h2>Inventory Search Features</h2>
             <div class="search-examples">
                 <h3>Primary Search Types (Choose One):</h3>
                 <ul>
                     <li><strong>Location/Remarks Search:</strong> Search by storage location or remarks
                         <ul>
                             <li>✓ Compatible with: Color filter, all secondary filters</li>
+                            <li>⚠️ Set Completeness is disabled during location searches</li>
                             <li>Best for: Finding items in specific bins, boxes, or storage areas</li>
                         </ul>
                     </li>
@@ -567,16 +579,35 @@
                     <li><strong>Availability:</strong> Available, Unavailable, or All</li>
                     <li><strong>Inventory Days:</strong> Items added in the last X days</li>
                     <li><strong>Days Since Last Sale:</strong> Items not sold in X days</li>
-                    <li><strong>Set Completeness:</strong> Complete, Incomplete, or Sealed (only relevant for sets)</li>
+                    <li><strong>Set Completeness:</strong> Complete, Incomplete, or Sealed (disabled during location searches)</li>
                     <li><strong>Quantity Filters:</strong> Min/Max quantity and bulk quantity</li>
                     <li><strong>Price Filters:</strong> Min/Max price range</li>
-                    <li><strong>Sort Options:</strong> Order results by various criteria</li>
+                </ul>
+            </div>
+
+            <div class="search-examples">
+                <h3>Partout Value Tab:</h3>
+                <ul>
+                    <li><strong>Partout Value:</strong> Calculate the break-down value when parting out a set
+                        <ul>
+                            <li>Enter set number (e.g., 75640)</li>
+                            <li>Select condition (New/Used)</li>
+                            <li>Choose whether to include instructions</li>
+                            <li>Opens Bricklink's partout value calculator</li>
+                        </ul>
+                    </li>
+                    <li><strong>Set Inventory:</strong> View the complete parts list for any set
+                        <ul>
+                            <li>Enter set number (e.g., 10179)</li>
+                            <li>Opens Bricklink's catalog page showing all parts in the set</li>
+                        </ul>
+                    </li>
                 </ul>
             </div>
 
             <h2>Usage Examples</h2>
             <div class="search-examples">
-                <h3>Common Scenarios:</h3>
+                <h3>Inventory Search Examples:</h3>
                 <ul>
                     <li><strong>Find items by location:</strong> Enter "AA60" or "Bin 5" in Search Inventory Location</li>
                     <li><strong>Find a specific part:</strong> Enter "3001" in Item No. field</li>
@@ -589,7 +620,17 @@
                     <li><strong>Check parts from set 10179:</strong> Enter "10179" in Parts from Set field</li>
                     <li><strong>Find all used sets:</strong> Set Category Type to "Sets" + Condition to "Used Only"</li>
                     <li><strong>Find incomplete sets:</strong> Category Type "Sets" + Set Completeness "Incomplete Only"</li>
-                    <li><strong>Advanced combo:</strong> Location "Shelf A" + Category "Parts" + Color "Red" + Min Quantity 10 + Sort by "Price (High to Low)"</li>
+                    <li><strong>Advanced combo:</strong> Location "Shelf A" + Category "Parts" + Color "Red" + Min Quantity 10</li>
+                </ul>
+            </div>
+
+            <div class="search-examples">
+                <h3>Partout Value Examples:</h3>
+                <ul>
+                    <li><strong>Calculate partout value:</strong> Select "Partout Value" + Enter set "75640" + Choose condition + Include/exclude instructions</li>
+                    <li><strong>View set parts list:</strong> Select "Set Inventory" + Enter set "10179" to see all parts</li>
+                    <li><strong>Compare value:</strong> Use partout calculator to decide whether to part out or sell complete</li>
+                    <li><strong>Plan inventory:</strong> Check set inventory to see which parts you'll get from parting out</li>
                 </ul>
             </div>
 
@@ -597,12 +638,14 @@
                 <h3>Tips:</h3>
                 <ul>
                     <li>Start with Basic Search for simple queries, use Extended Search for complex filtering</li>
+                    <li>Use the "Reset All Fields" button to quickly clear all inputs and start fresh</li>
                     <li>The three primary search types are mutually exclusive - choose only one</li>
                     <li>Color filter only works with Location and Parts-from-Set searches</li>
-                    <li>Set Completeness filter is only relevant when searching for sets</li>
+                    <li>Set Completeness is automatically disabled during Location searches</li>
                     <li>Category Type is most useful with Location or Parts-from-Set searches</li>
                     <li>All secondary filters can be combined for powerful inventory analysis</li>
                     <li>Press Enter in any field to open the generated search in Bricklink</li>
+                    <li>Use the Partout Value tab to evaluate set break-down profitability</li>
                 </ul>
             </div>
         </div>
