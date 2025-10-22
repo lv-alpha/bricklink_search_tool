@@ -294,6 +294,7 @@
         <div class="tabs">
             <button class="tab-button active" onclick="switchTab('basic')">Basic Search</button>
             <button class="tab-button" onclick="switchTab('extended')">Extended Search</button>
+            <button class="tab-button" onclick="switchTab('partout')">Partout Value</button>
             <button class="tab-button" onclick="switchTab('examples')">Examples</button>
         </div>
 
@@ -508,7 +509,42 @@
                 <div class="input-hint">Choose how to sort your inventory results</div>
             </div>
         </div>
-        
+
+        <!-- Partout Value Tab -->
+        <div id="partout-tab" class="tab-content">
+            <h2>Partout Value Calculator</h2>
+            <p>Calculate the partout value of any LEGO set by breaking it down into individual parts.</p>
+
+            <div class="input-group">
+                <label for="partoutSetNo">Set Number:</label>
+                <input type="text" id="partoutSetNo" placeholder="Enter set number (e.g. 75640)">
+                <div class="input-hint">Enter the LEGO set number you want to calculate partout value for</div>
+            </div>
+
+            <div class="input-group">
+                <label for="partoutQty">Quantity:</label>
+                <input type="number" id="partoutQty" placeholder="1" min="1" value="1">
+                <div class="input-hint">Number of sets to break down</div>
+            </div>
+
+            <div class="input-group">
+                <label for="partoutCondition">Item Condition:</label>
+                <select id="partoutCondition">
+                    <option value="N">New</option>
+                    <option value="U">Used</option>
+                </select>
+                <div class="input-hint">Condition of the set</div>
+            </div>
+
+            <div class="input-group">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="partoutIncludeInstr" checked>
+                    <label for="partoutIncludeInstr">Include Instructions</label>
+                </div>
+                <div class="input-hint">Include instructions in the partout calculation</div>
+            </div>
+        </div>
+
         <!-- Examples Tab -->
         <div id="examples-tab" class="tab-content">
             <h2>About This Tool</h2>
@@ -611,11 +647,16 @@
         const searchPartsFromSetInput = document.getElementById('searchPartsFromSet');
         const colorSelect = document.getElementById('colorID');
         const sortBySelect = document.getElementById('sortBy');
-        
+
         const itemNoBasicInput = document.getElementById('itemNoBasic');
         const searchBasicInput = document.getElementById('searchValueBasic');
         const colorBasicSelect = document.getElementById('colorIDBasic');
         const sortByBasicSelect = document.getElementById('sortByBasic');
+
+        const partoutSetNoInput = document.getElementById('partoutSetNo');
+        const partoutQtyInput = document.getElementById('partoutQty');
+        const partoutConditionSelect = document.getElementById('partoutCondition');
+        const partoutIncludeInstrCheckbox = document.getElementById('partoutIncludeInstr');
 
         const linkDisplay = document.getElementById('linkDisplay');
         const bricklinkLink = document.getElementById('bricklinkLink');
@@ -634,7 +675,22 @@
          */
         function updateLink() {
             const isBasicTab = document.getElementById('basic-tab').classList.contains('active');
-            
+            const isPartoutTab = document.getElementById('partout-tab').classList.contains('active');
+
+            // Handle Partout Value tab separately
+            if (isPartoutTab) {
+                const setNo = partoutSetNoInput.value.trim();
+                const qty = partoutQtyInput.value.trim() || '1';
+                const condition = partoutConditionSelect.value;
+                const includeInstr = partoutIncludeInstrCheckbox.checked ? 'Y' : 'N';
+
+                const partoutUrl = `https://www.bricklink.com/catalogPOV.asp?itemType=S&itemNo=${encodeURIComponent(setNo)}&itemSeq=1&itemQty=${encodeURIComponent(qty)}&breakType=M&itemCondition=${condition}&incInstr=${includeInstr}`;
+
+                linkDisplay.textContent = partoutUrl;
+                bricklinkLink.href = partoutUrl;
+                return;
+            }
+
             let searchValue, itemNo, searchPartsFromSet, colorID, sortBy;
             let catType, invDays, invSoldDays, condition, availability, complete;
             let qMin, qMax, pMin, pMax, bMin, bMax;
@@ -642,7 +698,7 @@
             if (isBasicTab) {
                 searchValue = searchBasicInput.value.trim();
                 itemNo = itemNoBasicInput.value.trim();
-                searchPartsFromSet = ''; 
+                searchPartsFromSet = '';
                 colorID = colorBasicSelect.value;
                 sortBy = sortByBasicSelect.value;
                 catType = invDays = invSoldDays = condition = availability = complete = '';
@@ -694,12 +750,12 @@
                  finalColorID = colorID;
                  finalSetNo = '';
             }
-            
+
             // Build URL by replacing all placeholders
             let newUrl = baseUrl.replace('{{INVSEARCH}}', invSearchParam);
             newUrl = newUrl.replace('{{RMKTP}}', rmkTpParam);
             newUrl = newUrl.replace('{{QUERY}}', encodeURIComponent(queryParam));
-            
+
             newUrl = newUrl.replace('{{SETNO}}', encodeURIComponent(finalSetNo));
             newUrl = newUrl.replace('{{CATTYPE}}', encodeURIComponent(finalCatType));
             newUrl = newUrl.replace('{{COLORID}}', encodeURIComponent(finalColorID));
@@ -715,7 +771,7 @@
             newUrl = newUrl.replace('{{BMIN}}', encodeURIComponent(bMin));
             newUrl = newUrl.replace('{{BMAX}}', encodeURIComponent(bMax));
             newUrl = newUrl.replace('{{SORTBY}}', encodeURIComponent(sortBy));
-            
+
             linkDisplay.textContent = newUrl;
             bricklinkLink.href = newUrl;
         }
@@ -736,6 +792,12 @@
             // Color field is disabled ONLY for Item No. search
             const disableColor = isItemNoActive;
             colorInputs.forEach(input => input.disabled = disableColor);
+
+            // Set Completeness is disabled when searching in a location
+            const invCompleteSelect = document.getElementById('invComplete');
+            if (invCompleteSelect) {
+                invCompleteSelect.disabled = isLocationActive;
+            }
         }
         
         /**
