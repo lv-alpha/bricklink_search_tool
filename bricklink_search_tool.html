@@ -294,6 +294,7 @@
         <div class="tabs">
             <button class="tab-button active" onclick="switchTab('basic')">Basic Search</button>
             <button class="tab-button" onclick="switchTab('extended')">Extended Search</button>
+            <button class="tab-button" onclick="switchTab('examples')">Examples</button>
         </div>
 
         <!-- --- Result Section: MOVED TO TOP --- -->
@@ -508,20 +509,81 @@
             </div>
         </div>
         
-        <div class="info">
-            <p>This tool helps you quickly generate Bricklink inventory search links with your custom parameters. All fields can be left empty.</p>
+        <!-- Examples Tab -->
+        <div id="examples-tab" class="tab-content">
+            <h2>About This Tool</h2>
+            <p>This tool helps you quickly generate Bricklink inventory search links with your custom parameters. All fields can be left empty to search your entire inventory.</p>
+
+            <h2>Search Feature Combinations</h2>
             <div class="search-examples">
-                <h3>Search Examples:</h3>
+                <h3>Primary Search Types (Choose One):</h3>
                 <ul>
-                    <li><strong>Find items by location:</strong> Use the Search Inventory Location field for location/remarks search</li>
-                    <li><strong>Find a specific part in inventory:</strong> Enter the part number in the Part Number field</li>
-                    <li><strong>Sort by remarks:</strong> Use Sort By to organize items by their remarks/location</li>
-                    <li><strong>Find low stock items:</strong> Set Max Quantity to find items running low</li>
-                    <li><strong>Find slow-moving inventory:</strong> Use "Days Since Last Sale" to identify items that haven't sold</li>
-                    <li><strong>Find high-value items:</strong> Set Min Price to filter expensive parts</li>
-                    <li><strong>Find available new parts:</strong> Set Condition to "New Only" and Availability to "Available Only"</li>
-                    <li><strong>Find recent additions:</strong> Use Inventory Days to see newly added items</li>
-                    <li><strong>Combine filters:</strong> Use any combination of fields for powerful inventory analysis</li>
+                    <li><strong>Location/Remarks Search:</strong> Search by storage location or remarks
+                        <ul>
+                            <li>✓ Compatible with: Color filter, all secondary filters</li>
+                            <li>Best for: Finding items in specific bins, boxes, or storage areas</li>
+                        </ul>
+                    </li>
+                    <li><strong>Item Number Search:</strong> Search for a specific part, set, or minifig number
+                        <ul>
+                            <li>✓ Compatible with: All secondary filters</li>
+                            <li>✗ Not compatible with: Color filter (searching specific item)</li>
+                            <li>Best for: Finding all instances of a specific item</li>
+                        </ul>
+                    </li>
+                    <li><strong>Parts from Set Search:</strong> Find all parts from a specific set in your inventory
+                        <ul>
+                            <li>✓ Compatible with: Color filter, all secondary filters</li>
+                            <li>Best for: Checking which parts you have from a particular set</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="search-examples">
+                <h3>Secondary Filters (Combine with Any Primary Search):</h3>
+                <ul>
+                    <li><strong>Category Type:</strong> Filter by Parts, Sets, Minifigs, Books, etc.</li>
+                    <li><strong>Condition:</strong> New, Used, or All</li>
+                    <li><strong>Availability:</strong> Available, Unavailable, or All</li>
+                    <li><strong>Inventory Days:</strong> Items added in the last X days</li>
+                    <li><strong>Days Since Last Sale:</strong> Items not sold in X days</li>
+                    <li><strong>Set Completeness:</strong> Complete, Incomplete, or Sealed (only relevant for sets)</li>
+                    <li><strong>Quantity Filters:</strong> Min/Max quantity and bulk quantity</li>
+                    <li><strong>Price Filters:</strong> Min/Max price range</li>
+                    <li><strong>Sort Options:</strong> Order results by various criteria</li>
+                </ul>
+            </div>
+
+            <h2>Usage Examples</h2>
+            <div class="search-examples">
+                <h3>Common Scenarios:</h3>
+                <ul>
+                    <li><strong>Find items by location:</strong> Enter "AA60" or "Bin 5" in Search Inventory Location</li>
+                    <li><strong>Find a specific part:</strong> Enter "3001" in Item No. field</li>
+                    <li><strong>Find black parts in a location:</strong> Enter location + select "Black" color</li>
+                    <li><strong>Find low stock items:</strong> Set Max Quantity to 5 to find items running low</li>
+                    <li><strong>Find slow-moving inventory:</strong> Set "Days Since Last Sale" to 365 to find items that haven't sold in a year</li>
+                    <li><strong>Find high-value items:</strong> Set Min Price to $10.00 to filter expensive parts</li>
+                    <li><strong>Find available new parts:</strong> Set Condition to "New Only" + Availability to "Available Only"</li>
+                    <li><strong>Find recent additions:</strong> Set Inventory Days to 30 to see items added in last month</li>
+                    <li><strong>Check parts from set 10179:</strong> Enter "10179" in Parts from Set field</li>
+                    <li><strong>Find all used sets:</strong> Set Category Type to "Sets" + Condition to "Used Only"</li>
+                    <li><strong>Find incomplete sets:</strong> Category Type "Sets" + Set Completeness "Incomplete Only"</li>
+                    <li><strong>Advanced combo:</strong> Location "Shelf A" + Category "Parts" + Color "Red" + Min Quantity 10 + Sort by "Price (High to Low)"</li>
+                </ul>
+            </div>
+
+            <div class="search-examples">
+                <h3>Tips:</h3>
+                <ul>
+                    <li>Start with Basic Search for simple queries, use Extended Search for complex filtering</li>
+                    <li>The three primary search types are mutually exclusive - choose only one</li>
+                    <li>Color filter only works with Location and Parts-from-Set searches</li>
+                    <li>Set Completeness filter is only relevant when searching for sets</li>
+                    <li>Category Type is most useful with Location or Parts-from-Set searches</li>
+                    <li>All secondary filters can be combined for powerful inventory analysis</li>
+                    <li>Press Enter in any field to open the generated search in Bricklink</li>
                 </ul>
             </div>
         </div>
@@ -706,6 +768,31 @@
         }
 
         function openLink() { window.open(bricklinkLink.href, '_blank'); }
+
+        /**
+         * Toggles between common and all colors in the color dropdown.
+         */
+        function toggleColorOptions(tabType) {
+            const colorSelect = tabType === 'basic' ? colorBasicSelect : colorSelect;
+            const showAllCheckbox = document.getElementById(tabType === 'basic' ? 'showAllColorsBasic' : 'showAllColors');
+            const selectId = tabType === 'basic' ? 'colorIDBasic' : 'colorID';
+            const targetSelect = document.getElementById(selectId);
+
+            // Clear existing options
+            targetSelect.innerHTML = '';
+
+            // Add options based on checkbox state
+            const colors = showAllCheckbox.checked ? allColors : commonColors;
+            colors.forEach(color => {
+                const option = document.createElement('option');
+                option.value = color.value;
+                option.textContent = color.text;
+                targetSelect.appendChild(option);
+            });
+
+            // Trigger update
+            updateLink();
+        }
 
         // --- Event Listeners & Initialization ---
 
