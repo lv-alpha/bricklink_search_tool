@@ -512,36 +512,51 @@
 
         <!-- Partout Value Tab -->
         <div id="partout-tab" class="tab-content">
-            <h2>Partout Value Calculator</h2>
-            <p>Calculate the partout value of any LEGO set by breaking it down into individual parts.</p>
+            <h2>Set Information</h2>
+            <p>View partout value or inventory details for any LEGO set.</p>
+
+            <div class="input-group">
+                <label>View Type:</label>
+                <div class="checkbox-wrapper">
+                    <input type="radio" id="viewTypeValue" name="viewType" value="value" checked onchange="togglePartoutFields()">
+                    <label for="viewTypeValue">Partout Value</label>
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="radio" id="viewTypeInventory" name="viewType" value="inventory" onchange="togglePartoutFields()">
+                    <label for="viewTypeInventory">Set Inventory</label>
+                </div>
+                <div class="input-hint">Choose between partout value calculation or set inventory list</div>
+            </div>
 
             <div class="input-group">
                 <label for="partoutSetNo">Set Number:</label>
                 <input type="text" id="partoutSetNo" placeholder="Enter set number (e.g. 75640)">
-                <div class="input-hint">Enter the LEGO set number you want to calculate partout value for</div>
+                <div class="input-hint">Enter the LEGO set number</div>
             </div>
 
-            <div class="input-group">
-                <label for="partoutQty">Quantity:</label>
-                <input type="number" id="partoutQty" placeholder="1" min="1" value="1">
-                <div class="input-hint">Number of sets to break down</div>
-            </div>
-
-            <div class="input-group">
-                <label for="partoutCondition">Item Condition:</label>
-                <select id="partoutCondition">
-                    <option value="N">New</option>
-                    <option value="U">Used</option>
-                </select>
-                <div class="input-hint">Condition of the set</div>
-            </div>
-
-            <div class="input-group">
-                <div class="checkbox-wrapper">
-                    <input type="checkbox" id="partoutIncludeInstr" checked>
-                    <label for="partoutIncludeInstr">Include Instructions</label>
+            <div id="partoutValueFields">
+                <div class="input-group">
+                    <label for="partoutQty">Quantity:</label>
+                    <input type="number" id="partoutQty" placeholder="1" min="1" value="1">
+                    <div class="input-hint">Number of sets to break down</div>
                 </div>
-                <div class="input-hint">Include instructions in the partout calculation</div>
+
+                <div class="input-group">
+                    <label for="partoutCondition">Item Condition:</label>
+                    <select id="partoutCondition">
+                        <option value="N">New</option>
+                        <option value="U">Used</option>
+                    </select>
+                    <div class="input-hint">Condition of the set</div>
+                </div>
+
+                <div class="input-group">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="partoutIncludeInstr" checked>
+                        <label for="partoutIncludeInstr">Include Instructions</label>
+                    </div>
+                    <div class="input-hint">Include instructions in the partout calculation</div>
+                </div>
             </div>
         </div>
 
@@ -657,6 +672,9 @@
         const partoutQtyInput = document.getElementById('partoutQty');
         const partoutConditionSelect = document.getElementById('partoutCondition');
         const partoutIncludeInstrCheckbox = document.getElementById('partoutIncludeInstr');
+        const viewTypeValueRadio = document.getElementById('viewTypeValue');
+        const viewTypeInventoryRadio = document.getElementById('viewTypeInventory');
+        const partoutValueFields = document.getElementById('partoutValueFields');
 
         const linkDisplay = document.getElementById('linkDisplay');
         const bricklinkLink = document.getElementById('bricklinkLink');
@@ -680,11 +698,19 @@
             // Handle Partout Value tab separately
             if (isPartoutTab) {
                 const setNo = partoutSetNoInput.value.trim();
-                const qty = partoutQtyInput.value.trim() || '1';
-                const condition = partoutConditionSelect.value;
-                const includeInstr = partoutIncludeInstrCheckbox.checked ? 'Y' : 'N';
+                const isInventoryView = viewTypeInventoryRadio.checked;
 
-                const partoutUrl = `https://www.bricklink.com/catalogPOV.asp?itemType=S&itemNo=${encodeURIComponent(setNo)}&itemSeq=1&itemQty=${encodeURIComponent(qty)}&breakType=M&itemCondition=${condition}&incInstr=${includeInstr}`;
+                let partoutUrl;
+                if (isInventoryView) {
+                    // Generate Set Inventory URL
+                    partoutUrl = `https://www.bricklink.com/v2/catalog/catalogitem.page?S=${encodeURIComponent(setNo)}-1#T=P`;
+                } else {
+                    // Generate Partout Value URL
+                    const qty = partoutQtyInput.value.trim() || '1';
+                    const condition = partoutConditionSelect.value;
+                    const includeInstr = partoutIncludeInstrCheckbox.checked ? 'Y' : 'N';
+                    partoutUrl = `https://www.bricklink.com/catalogPOV.asp?itemType=S&itemNo=${encodeURIComponent(setNo)}&itemSeq=1&itemQty=${encodeURIComponent(qty)}&breakType=M&itemCondition=${condition}&incInstr=${includeInstr}`;
+                }
 
                 linkDisplay.textContent = partoutUrl;
                 bricklinkLink.href = partoutUrl;
@@ -815,6 +841,15 @@
             if (targetId) {
                 document.getElementById(targetId).value = sourceElement.value;
             }
+        }
+
+        /**
+         * Toggles the visibility of partout value fields based on view type selection.
+         */
+        function togglePartoutFields() {
+            const isInventoryView = viewTypeInventoryRadio.checked;
+            partoutValueFields.style.display = isInventoryView ? 'none' : 'block';
+            updateLink();
         }
 
         /**
